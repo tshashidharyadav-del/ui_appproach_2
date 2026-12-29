@@ -1,0 +1,28 @@
+# Render Blueprint for deploying PhotoShare with Gunicorn + persistent disk.
+# Persistent disk keeps SQLite and uploaded images from being wiped on redeploys.
+services:
+  - type: web
+    name: photo-sharing-app
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --workers 2 --threads 4 --bind 0.0.0.0:$PORT wsgi:app
+    healthCheckPath: /
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        generateValue: true
+      - key: SESSION_COOKIE_SECURE
+        value: "1"
+      - key: DATABASE_URL
+        value: sqlite:////var/data/photo_app.db
+      - key: UPLOAD_FOLDER
+        value: /var/data/uploads
+      - key: THUMBNAIL_FOLDER
+        value: /var/data/thumbnails
+      - key: MAX_CONTENT_LENGTH
+        value: "5242880"
+    disk:
+      name: photoshare-data
+      mountPath: /var/data
+      sizeGB: 2
