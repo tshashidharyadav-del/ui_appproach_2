@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Upload Photo · PhotoShare{% endblock %}
+
+{% block content %}
+<section class="card form-card">
+  <h1>Upload a Photo</h1>
+  <p class="muted">Supported formats: JPG, PNG, WEBP, GIF (max 5 MB). Images are verified, EXIF-stripped, and resized into thumbnails on the server.</p>
+
+  <form method="post" enctype="multipart/form-data" novalidate>
+    {{ form.hidden_tag() }}
+
+    <div class="form-group">
+      {{ form.title.label }}
+      {{ form.title(class="form-control", placeholder="e.g., Sunset over the harbor") }}
+      {% for error in form.title.errors %}
+        <div class="field-error">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="form-group">
+      {{ form.description.label }}
+      {{ form.description(class="form-control", rows="3", placeholder="Share a story or camera details...") }}
+      {% for error in form.description.errors %}
+        <div class="field-error">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="form-group">
+      {{ form.photo.label }}
+      {{ form.photo(class="form-control", accept="image/jpeg,image/png,image/webp,image/gif") }}
+      {% for error in form.photo.errors %}
+        <div class="field-error">{{ error }}</div>
+      {% endfor %}
+    </div>
+
+    <div class="form-group checkbox-group">
+      {{ form.watermark(class="checkbox-input") }}
+      {{ form.watermark.label }}
+    </div>
+
+    <div class="form-actions">
+      {{ form.submit(class="btn btn-primary") }}
+      <a href="{{ url_for('main.index') }}" class="btn btn-ghost">Cancel</a>
+    </div>
+  </form>
+</section>
+{% endblock %}
