@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ photo.title }} · PhotoShare{% endblock %}
+
+{% block content %}
+<div class="detail-layout">
+  <div class="detail-media card">
+    <img
+      src="{{ url_for('photos.serve_photo', filename=photo.filename) }}"
+      alt="{{ photo.title }}"
+      class="detail-image"
+    >
+  </div>
+
+  <aside class="detail-sidebar">
+    <section class="card">
+      <h1>{{ photo.title }}</h1>
+      <div class="detail-meta">
+        By <a href="{{ url_for('main.profile', username=photo.author.username) }}"><strong>@{{ photo.author.username }}</strong></a>
+        · {{ photo.created_at.strftime('%b %d, %Y') }}
+      </div>
+      <div class="detail-specs muted">
+        {{ photo.width }} &times; {{ photo.height }} px · {{ (photo.file_size / 1024)|round(1) }} KB
+        {% if photo.watermarked %} · Watermarked{% endif %}
+      </div>
+
+      {% if photo.description %}
+        <p class="detail-description">{{ photo.description }}</p>
+      {% endif %}
+
+      {% if current_user.is_authenticated and current_user.id == photo.user_id %}
+        <form method="post" action="{{ url_for('photos.delete_photo', photo_id=photo.id) }}" class="delete-photo-form">
+          {{ delete_form.hidden_tag() }}
+          <button type="submit" class="btn btn-danger btn-sm">Delete Photo</button>
+        </form>
+      {% endif %}
+    </section>
+
+    <section class="card comments-section">
+      <h2>Comments ({{ comments|length }})</h2>
+
+      {% if current_user.is_authenticated %}
+        <form method="post" action="{{ url_for('photos.add_comment', photo_id=photo.id) }}" class="comment-form">
+          {{ comment_form.hidden_tag() }}
+          {{ comment_form.body(class="form-control", rows="2", placeholder="Write a comment...") }}
+          <button type="submit" class="btn btn-primary btn-sm">Post Comment</button>
+        </form>
+      {% else %}
+        <p class="muted"><a href="{{ url_for('auth.login', next=request.path) }}">Log in</a> to leave a comment.</p>
+      {% endif %}
+
+      <div class="comment-list">
+        {% for comment in comments %}
+          <article class="comment-item">
+            <div class="comment-header">
+              <a href="{{ url_for('main.profile', username=comment.author.username) }}"><strong>@{{ comment.author.username }}</strong></a>
+              <span class="muted">{{ comment.created_at.strftime('%b %d, %Y %H:%M') }}</span>
+            </div>
+            <p class="comment-body">{{ comment.body }}</p>
+            {% if current_user.is_authenticated and current_user.id == comment.user_id %}
+              <form method="post" action="{{ url_for('photos.delete_comment', comment_id=comment.id) }}" class="inline-form">
+                {{ delete_form.hidden_tag() }}
+                <button type="submit" class="link-danger">Delete</button>
+              </form>
+            {% endif %}
+          </article>
+        {% else %}
+          <p class="muted">No comments yet.</p>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}
