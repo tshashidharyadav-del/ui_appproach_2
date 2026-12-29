@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}@{{ profile_user.username }} · PhotoShare{% endblock %}
+
+{% block content %}
+<section class="card profile-header">
+  <div class="avatar">{{ profile_user.username[0]|upper }}</div>
+  <div class="profile-info">
+    <h1>@{{ profile_user.username }}</h1>
+    {% if profile_user.bio %}
+      <p>{{ profile_user.bio }}</p>
+    {% endif %}
+    <div class="profile-stats muted">
+      <span><strong>{{ photo_count }}</strong> photo{{ '' if photo_count == 1 else 's' }}</span>
+      <span><strong>{{ comment_count }}</strong> comment{{ '' if comment_count == 1 else 's' }}</span>
+      <span>Joined {{ profile_user.created_at.strftime('%b %Y') }}</span>
+    </div>
+  </div>
+</section>
+
+<h2 class="section-heading">Photos</h2>
+{% if photos %}
+  <div class="photo-grid">
+    {% for photo in photos %}
+      <article class="photo-card">
+        <a href="{{ url_for('photos.detail', photo_id=photo.id) }}" class="photo-thumb-link">
+          <img
+            src="{{ url_for('photos.serve_thumbnail', filename=photo.thumbnail_filename) }}"
+            alt="{{ photo.title }}"
+            loading="lazy"
+          >
+        </a>
+        <div class="photo-card-body">
+          <h3 class="photo-card-title">
+            <a href="{{ url_for('photos.detail', photo_id=photo.id) }}">{{ photo.title }}</a>
+          </h3>
+          <div class="photo-card-meta">
+            <span>{{ photo.created_at.strftime('%b %d, %Y') }}</span>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+
+  {% if pagination.pages > 1 %}
+    <nav class="pagination" aria-label="Profile pages">
+      {% if pagination.has_prev %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('main.profile', username=profile_user.username, page=pagination.prev_num) }}">&larr; Previous</a>
+      {% endif %}
+      <span class="pagination-info">Page {{ pagination.page }} of {{ pagination.pages }}</span>
+      {% if pagination.has_next %}
+        <a class="btn btn-ghost btn-sm" href="{{ url_for('main.profile', username=profile_user.username, page=pagination.next_num) }}">Next &rarr;</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% else %}
+  <div class="empty-state">
+    <p class="muted">@{{ profile_user.username }} hasn't uploaded any photos yet.</p>
+  </div>
+{% endif %}
+{% endblock %}
